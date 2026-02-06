@@ -1,0 +1,694 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>अपना बाज़ार - Worker Directory</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            overflow: hidden;
+        }
+        
+        .header {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+        
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+        
+        .header p {
+            font-size: 1.1em;
+            opacity: 0.9;
+        }
+        
+        .main-content {
+            padding: 30px;
+        }
+        
+        .filter-section {
+            background: #f9fafb;
+            padding: 25px;
+            border-radius: 15px;
+            margin-bottom: 30px;
+            border: 2px solid #e5e7eb;
+        }
+        
+        .filter-row {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+        
+        .filter-group {
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .filter-group label {
+            font-weight: bold;
+            margin-bottom: 8px;
+            color: #374151;
+            font-size: 14px;
+        }
+        
+        .filter-group select,
+        .filter-group input {
+            padding: 12px;
+            border: 2px solid #d1d5db;
+            border-radius: 8px;
+            font-size: 16px;
+            background: white;
+        }
+        
+        .filter-group select:focus,
+        .filter-group input:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+        
+        .search-bar {
+            margin-bottom: 30px;
+            display: flex;
+            gap: 10px;
+        }
+        
+        .search-bar input {
+            flex: 1;
+            padding: 15px;
+            border: 2px solid #ddd;
+            border-radius: 10px;
+            font-size: 16px;
+        }
+        
+        .search-bar input:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+        
+        .btn {
+            padding: 15px 30px;
+            border: none;
+            border-radius: 10px;
+            font-size: 16px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.3s;
+        }
+        
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+        
+        .btn-success {
+            background: #10b981;
+            color: white;
+        }
+        
+        .btn-danger {
+            background: #ef4444;
+            color: white;
+            padding: 8px 15px;
+            font-size: 14px;
+        }
+        
+        .btn-warning {
+            background: #f59e0b;
+            color: white;
+            padding: 8px 15px;
+            font-size: 14px;
+        }
+        
+        .workers-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 20px;
+            margin-top: 20px;
+        }
+        
+        .worker-card {
+            border: 2px solid #e5e7eb;
+            border-radius: 15px;
+            padding: 20px;
+            transition: all 0.3s;
+            background: white;
+        }
+        
+        .worker-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            border-color: #667eea;
+        }
+        
+        .worker-card h3 {
+            color: #667eea;
+            margin-bottom: 10px;
+            font-size: 1.3em;
+        }
+        
+        .worker-card p {
+            margin: 8px 0;
+            color: #666;
+        }
+        
+        .worker-card strong {
+            color: #333;
+        }
+        
+        .worker-actions {
+            margin-top: 15px;
+            display: flex;
+            gap: 10px;
+        }
+        
+        .location-badge {
+            display: inline-block;
+            background: #dbeafe;
+            color: #1e40af;
+            padding: 4px 12px;
+            border-radius: 12px;
+            font-size: 12px;
+            margin-top: 5px;
+        }
+        
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.7);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .modal.active {
+            display: flex;
+        }
+        
+        .modal-content {
+            background: white;
+            padding: 40px;
+            border-radius: 20px;
+            max-width: 500px;
+            width: 90%;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+        
+        .modal-content h2 {
+            margin-bottom: 20px;
+            color: #667eea;
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: bold;
+            color: #333;
+        }
+        
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 16px;
+        }
+        
+        .form-group input:focus,
+        .form-group select:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+        
+        .modal-actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+        }
+        
+        .admin-panel {
+            background: #f3f4f6;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+        }
+        
+        .logout-btn {
+            background: #ef4444;
+            color: white;
+            padding: 10px 20px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 14px;
+        }
+        
+        .results-count {
+            text-align: center;
+            color: #666;
+            margin: 20px 0;
+            font-size: 16px;
+        }
+        
+        @media (max-width: 768px) {
+            .header h1 {
+                font-size: 1.8em;
+            }
+            
+            .workers-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .filter-row {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🏪 अपना बाज़ार</h1>
+            <p>आपके राज्य और जिले के सभी कामगार एक जगह</p>
+        </div>
+        
+        <div class="main-content">
+            <!-- Admin Login Modal -->
+            <div id="loginModal" class="modal active">
+                <div class="modal-content">
+                    <h2>🔐 Admin Login</h2>
+                    <div class="form-group">
+                        <label>Username:</label>
+                        <input type="text" id="loginUsername" placeholder="admin">
+                    </div>
+                    <div class="form-group">
+                        <label>Password:</label>
+                        <input type="password" id="loginPassword" placeholder="apnabazar123">
+                    </div>
+                    <button class="btn btn-primary" onclick="login()" style="width: 100%;">Login</button>
+                    <p style="margin-top: 15px; color: #666; font-size: 14px;">
+                        Default: admin / apnabazar123
+                    </p>
+                </div>
+            </div>
+            
+            <!-- Admin Panel -->
+            <div id="adminPanel" class="admin-panel" style="display: none;">
+                <div style="display: flex; justify-content: space-between; align-items: center;">
+                    <h3>👨‍💼 Admin Panel</h3>
+                    <button class="logout-btn" onclick="logout()">Logout</button>
+                </div>
+            </div>
+            
+            <!-- Filter Section -->
+            <div class="filter-section">
+                <h3 style="margin-bottom: 15px; color: #374151;">🔍 खोजें</h3>
+                <div class="filter-row">
+                    <div class="filter-group">
+                        <label>राज्य चुनें</label>
+                        <select id="stateFilter" onchange="onStateChange()">
+                            <option value="">सभी राज्य</option>
+                        </select>
+                    </div>
+                    <div class="filter-group">
+                        <label>जिला चुनें</label>
+                        <select id="districtFilter" onchange="filterWorkers()">
+                            <option value="">सभी जिले</option>
+                        </select>
+                    </div>
+                    <div class="filter-group">
+                        <label>पेशा चुनें</label>
+                        <select id="professionFilter" onchange="filterWorkers()">
+                            <option value="">सभी पेशे</option>
+                            <option value="सब्जी वाला">सब्जी वाला</option>
+                            <option value="दूध वाला">दूध वाला</option>
+                            <option value="मैकेनिक">मैकेनिक</option>
+                            <option value="प्लंबर">प्लंबर</option>
+                            <option value="इलेक्ट्रीशियन">इलेक्ट्रीशियन</option>
+                            <option value="पेंटर">पेंटर</option>
+                            <option value="कारपेंटर">कारपेंटर</option>
+                            <option value="माली">माली</option>
+                            <option value="धोबी">धोबी</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="filter-row">
+                    <div class="filter-group" style="grid-column: 1 / -1;">
+                        <label>नाम या मोबाइल से खोजें</label>
+                        <input type="text" id="searchInput" placeholder="नाम या मोबाइल नंबर..." onkeyup="filterWorkers()">
+                    </div>
+                </div>
+                <button class="btn btn-success" id="addWorkerBtn" onclick="openAddModal()" style="display: none; margin-top: 15px;">
+                    ➕ नया Worker जोड़ें
+                </button>
+            </div>
+            
+            <!-- Results Count -->
+            <div class="results-count" id="resultsCount"></div>
+            
+            <!-- Workers Grid -->
+            <div id="workersGrid" class="workers-grid"></div>
+            
+            <!-- Add/Edit Worker Modal -->
+            <div id="workerModal" class="modal">
+                <div class="modal-content">
+                    <h2 id="modalTitle">Worker जोड़ें</h2>
+                    <form id="workerForm">
+                        <div class="form-group">
+                            <label>नाम *</label>
+                            <input type="text" id="workerName" required>
+                        </div>
+                        <div class="form-group">
+                            <label>राज्य *</label>
+                            <select id="workerState" required onchange="updateDistrictOptions()">
+                                <option value="">चुनें...</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>जिला *</label>
+                            <select id="workerDistrict" required>
+                                <option value="">पहले राज्य चुनें...</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>पेशा *</label>
+                            <select id="workerProfession" required>
+                                <option value="">चुनें...</option>
+                                <option value="सब्जी वाला">सब्जी वाला</option>
+                                <option value="दूध वाला">दूध वाला</option>
+                                <option value="मैकेनिक">मैकेनिक</option>
+                                <option value="प्लंबर">प्लंबर</option>
+                                <option value="इलेक्ट्रीशियन">इलेक्ट्रीशियन</option>
+                                <option value="पेंटर">पेंटर</option>
+                                <option value="कारपेंटर">कारपेंटर</option>
+                                <option value="माली">माली</option>
+                                <option value="धोबी">धोबी</option>
+                                <option value="अन्य">अन्य</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>मोबाइल नंबर *</label>
+                            <input type="tel" id="workerPhone" required pattern="[0-9]{10}" placeholder="10 अंक">
+                        </div>
+                        <div class="form-group">
+                            <label>पता</label>
+                            <textarea id="workerAddress" rows="3"></textarea>
+                        </div>
+                        <div class="modal-actions">
+                            <button type="submit" class="btn btn-primary" style="flex: 1;">Save</button>
+                            <button type="button" class="btn btn-danger" onclick="closeModal()" style="flex: 1;">Cancel</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // State-District mapping
+        const stateDistrictData = {
+            "Madhya Pradesh": ["Agar Malwa", "Alirajpur", "Anuppur", "Ashoknagar", "Balaghat", "Barwani", "Betul", "Bhind", "Bhopal", "Burhanpur", "Chhatarpur", "Chhindwara", "Damoh", "Datia", "Dewas", "Dhar", "Dindori", "Guna", "Gwalior", "Harda", "Hoshangabad", "Indore", "Jabalpur", "Jhabua", "Katni", "Khandwa", "Khargone", "Maihar", "Mandla", "Mandsaur", "Morena", "Narsinghpur", "Neemuch", "Niwari", "Panna", "Raisen", "Rajgarh", "Ratlam", "Rewa", "Sagar", "Satna", "Sehore", "Seoni", "Shahdol", "Shajapur", "Sheopur", "Shivpuri", "Sidhi", "Singrauli", "Tikamgarh", "Ujjain", "Umaria", "Vidisha", "Chhatarpur", "Narmadapuram"],
+            "Maharashtra": ["Mumbai", "Pune", "Nagpur", "Thane", "Nashik", "Aurangabad", "Solapur", "Kolhapur"],
+            "Uttar Pradesh": ["Lucknow", "Kanpur", "Ghaziabad", "Agra", "Varanasi", "Meerut", "Prayagraj", "Noida"],
+            "Rajasthan": ["Jaipur", "Jodhpur", "Udaipur", "Kota", "Ajmer", "Bikaner", "Alwar", "Bhilwara"],
+            "Gujarat": ["Ahmedabad", "Surat", "Vadodara", "Rajkot", "Bhavnagar", "Jamnagar", "Junagadh", "Gandhinagar"],
+            "Karnataka": ["Bangalore", "Mysore", "Hubli", "Mangalore", "Belgaum", "Davangere", "Gulbarga", "Shimoga"],
+            "Tamil Nadu": ["Chennai", "Coimbatore", "Madurai", "Tiruchirappalli", "Salem", "Tirunelveli", "Erode", "Vellore"],
+            "West Bengal": ["Kolkata", "Howrah", "Durgapur", "Asansol", "Siliguri", "Bardhaman", "Malda", "Jalpaiguri"],
+            "Bihar": ["Patna", "Gaya", "Bhagalpur", "Muzaffarpur", "Purnia", "Darbhanga", "Bihar Sharif", "Arrah"],
+            "Haryana": ["Faridabad", "Gurgaon", "Panipat", "Ambala", "Yamunanagar", "Rohtak", "Hisar", "Karnal"],
+            "Punjab": ["Ludhiana", "Amritsar", "Jalandhar", "Patiala", "Bathinda", "Mohali", "Pathankot", "Hoshiarpur"],
+            "Delhi": ["Central Delhi", "North Delhi", "South Delhi", "East Delhi", "West Delhi", "New Delhi", "North East Delhi", "North West Delhi"]
+        };
+        
+        let workers = [
+            { id: 1, name: "राजेश कुमार", state: "Madhya Pradesh", district: "Indore", profession: "सब्जी वाला", phone: "9876543210", address: "राजवाड़ा चौक" },
+            { id: 2, name: "सुरेश यादव", state: "Madhya Pradesh", district: "Indore", profession: "दूध वाला", phone: "9876543211", address: "विजय नगर" },
+            { id: 3, name: "मोहन शर्मा", state: "Madhya Pradesh", district: "Bhopal", profession: "मैकेनिक", phone: "9876543212", address: "MP Nagar" },
+            { id: 4, name: "रमेश वर्मा", state: "Maharashtra", district: "Mumbai", profession: "प्लंबर", phone: "9876543213", address: "Andheri" },
+            { id: 5, name: "विकास पाटिल", state: "Maharashtra", district: "Pune", profession: "इलेक्ट्रीशियन", phone: "9876543214", address: "Kothrud" },
+            { id: 6, name: "अमित गुप्ता", state: "Uttar Pradesh", district: "Lucknow", profession: "कारपेंटर", phone: "9876543215", address: "Gomti Nagar" },
+            { id: 7, name: "दीपक सिंह", state: "Rajasthan", district: "Jaipur", profession: "पेंटर", phone: "9876543216", address: "Malviya Nagar" },
+            { id: 8, name: "संजय कुमार", state: "Delhi", district: "South Delhi", profession: "माली", phone: "9876543217", address: "Saket" },
+        ];
+        
+        let isAdmin = false;
+        let editingWorkerId = null;
+        
+        // Initialize
+        function init() {
+            populateStateDropdowns();
+            renderWorkers();
+        }
+        
+        function populateStateDropdowns() {
+            const states = Object.keys(stateDistrictData).sort();
+            
+            // Populate filter dropdown
+            const stateFilter = document.getElementById('stateFilter');
+            states.forEach(state => {
+                const option = document.createElement('option');
+                option.value = state;
+                option.textContent = state;
+                stateFilter.appendChild(option);
+            });
+            
+            // Populate form dropdown
+            const workerState = document.getElementById('workerState');
+            states.forEach(state => {
+                const option = document.createElement('option');
+                option.value = state;
+                option.textContent = state;
+                workerState.appendChild(option);
+            });
+        }
+        
+        function onStateChange() {
+            const selectedState = document.getElementById('stateFilter').value;
+            const districtFilter = document.getElementById('districtFilter');
+            
+            // Clear districts
+            districtFilter.innerHTML = '<option value="">सभी जिले</option>';
+            
+            if (selectedState) {
+                const districts = stateDistrictData[selectedState];
+                districts.forEach(district => {
+                    const option = document.createElement('option');
+                    option.value = district;
+                    option.textContent = district;
+                    districtFilter.appendChild(option);
+                });
+            }
+            
+            filterWorkers();
+        }
+        
+        function updateDistrictOptions() {
+            const selectedState = document.getElementById('workerState').value;
+            const districtSelect = document.getElementById('workerDistrict');
+            
+            districtSelect.innerHTML = '<option value="">चुनें...</option>';
+            
+            if (selectedState && stateDistrictData[selectedState]) {
+                const districts = stateDistrictData[selectedState];
+                districts.forEach(district => {
+                    const option = document.createElement('option');
+                    option.value = district;
+                    option.textContent = district;
+                    districtSelect.appendChild(option);
+                });
+            }
+        }
+        
+        function login() {
+            const username = document.getElementById('loginUsername').value.trim();
+            const password = document.getElementById('loginPassword').value.trim();
+            
+            console.log('Username:', username, 'Password:', password);
+            
+            if (username === 'admin' && password === 'apnabazar123') {
+                isAdmin = true;
+                document.getElementById('loginModal').classList.remove('active');
+                document.getElementById('adminPanel').style.display = 'block';
+                document.getElementById('addWorkerBtn').style.display = 'block';
+                renderWorkers();
+                alert('✅ Login Successful!');
+            } else {
+                alert('❌ गलत Username या Password!\nUsername: admin\nPassword: apnabazar123');
+            }
+        }
+        
+        // Allow Enter key to login
+        document.addEventListener('DOMContentLoaded', function() {
+            document.getElementById('loginPassword').addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') {
+                    login();
+                }
+            });
+        });
+        
+        function logout() {
+            isAdmin = false;
+            document.getElementById('adminPanel').style.display = 'none';
+            document.getElementById('addWorkerBtn').style.display = 'none';
+            document.getElementById('loginModal').classList.add('active');
+            renderWorkers();
+        }
+        
+        function filterWorkers() {
+            const state = document.getElementById('stateFilter').value.toLowerCase();
+            const district = document.getElementById('districtFilter').value.toLowerCase();
+            const profession = document.getElementById('professionFilter').value.toLowerCase();
+            const search = document.getElementById('searchInput').value.toLowerCase();
+            
+            const filtered = workers.filter(w => {
+                const matchState = !state || w.state.toLowerCase() === state;
+                const matchDistrict = !district || w.district.toLowerCase() === district;
+                const matchProfession = !profession || w.profession.toLowerCase() === profession;
+                const matchSearch = !search || 
+                    w.name.toLowerCase().includes(search) ||
+                    w.phone.includes(search);
+                
+                return matchState && matchDistrict && matchProfession && matchSearch;
+            });
+            
+            renderWorkers(filtered);
+        }
+        
+        function renderWorkers(filtered = workers) {
+            const grid = document.getElementById('workersGrid');
+            const resultsCount = document.getElementById('resultsCount');
+            
+            if (filtered.length === 0) {
+                grid.innerHTML = '<p style="text-align: center; color: #666; padding: 40px; grid-column: 1/-1;">कोई worker नहीं मिला</p>';
+                resultsCount.textContent = '0 workers मिले';
+                return;
+            }
+            
+            resultsCount.textContent = `${filtered.length} workers मिले`;
+            
+            grid.innerHTML = filtered.map(worker => `
+                <div class="worker-card">
+                    <h3>${worker.name}</h3>
+                    <p><strong>पेशा:</strong> ${worker.profession}</p>
+                    <p><strong>📱 मोबाइल:</strong> ${worker.phone}</p>
+                    <p><strong>📍 पता:</strong> ${worker.address}</p>
+                    <div>
+                        <span class="location-badge">📍 ${worker.district}, ${worker.state}</span>
+                    </div>
+                    ${isAdmin ? `
+                        <div class="worker-actions">
+                            <button class="btn btn-warning" onclick="editWorker(${worker.id})">✏️ Edit</button>
+                            <button class="btn btn-danger" onclick="deleteWorker(${worker.id})">🗑️ Delete</button>
+                        </div>
+                    ` : ''}
+                </div>
+            `).join('');
+        }
+        
+        function openAddModal() {
+            editingWorkerId = null;
+            document.getElementById('modalTitle').textContent = 'Worker जोड़ें';
+            document.getElementById('workerForm').reset();
+            document.getElementById('workerDistrict').innerHTML = '<option value="">पहले राज्य चुनें...</option>';
+            document.getElementById('workerModal').classList.add('active');
+        }
+        
+        function editWorker(id) {
+            const worker = workers.find(w => w.id === id);
+            if (!worker) return;
+            
+            editingWorkerId = id;
+            document.getElementById('modalTitle').textContent = 'Worker Edit करें';
+            document.getElementById('workerName').value = worker.name;
+            document.getElementById('workerState').value = worker.state;
+            updateDistrictOptions();
+            document.getElementById('workerDistrict').value = worker.district;
+            document.getElementById('workerProfession').value = worker.profession;
+            document.getElementById('workerPhone').value = worker.phone;
+            document.getElementById('workerAddress').value = worker.address;
+            document.getElementById('workerModal').classList.add('active');
+        }
+        
+        function deleteWorker(id) {
+            if (confirm('क्या आप इस worker को delete करना चाहते हैं?')) {
+                workers = workers.filter(w => w.id !== id);
+                filterWorkers();
+            }
+        }
+        
+        function closeModal() {
+            document.getElementById('workerModal').classList.remove('active');
+            document.getElementById('workerForm').reset();
+            editingWorkerId = null;
+        }
+        
+        document.getElementById('workerForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const workerData = {
+                name: document.getElementById('workerName').value,
+                state: document.getElementById('workerState').value,
+                district: document.getElementById('workerDistrict').value,
+                profession: document.getElementById('workerProfession').value,
+                phone: document.getElementById('workerPhone').value,
+                address: document.getElementById('workerAddress').value
+            };
+            
+            if (editingWorkerId) {
+                const worker = workers.find(w => w.id === editingWorkerId);
+                Object.assign(worker, workerData);
+            } else {
+                workerData.id = workers.length > 0 ? Math.max(...workers.map(w => w.id)) + 1 : 1;
+                workers.push(workerData);
+            }
+            
+            closeModal();
+            filterWorkers();
+        });
+        
+        // Initialize on load
+        init();
+    </script>
+</body>
+</html>
